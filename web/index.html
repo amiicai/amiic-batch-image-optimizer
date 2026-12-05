@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMIIC Batch Image Optimizer</title>
+<meta name="description" content="Shrink JPG, PNG and WebP images in your browser. Nothing is uploaded. Free.">
+<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>
+:root{--bg:#060f24;--surface:#0e1c3d;--surface2:#13244b;--ink:#f5f7fc;--muted:#9aa7c6;--rule:#1e2f58;--accent:#ff7260;--btn:#fff;--btn-ink:#0a1938;--ok:#5fd4a0}
+[data-t=light]{--bg:#fbfaf7;--surface:#fff;--surface2:#f6f4ee;--ink:#0a1938;--muted:#566280;--rule:#e5e2da;--btn:#0a1938;--btn-ink:#fff;--ok:#12875a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+header a{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+button{font:inherit;cursor:pointer;color:inherit}.tog{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:99px;padding:6px 14px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:18px;margin:0 0 10px}.lede{color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:20px;margin-bottom:18px;animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.card{animation:none}}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:var(--muted)}
+textarea,select{width:100%;background:var(--surface2);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.drop{border:2px dashed var(--rule);border-radius:14px;padding:18px;text-align:center;color:var(--muted);margin-bottom:12px}.drop.over{border-color:var(--accent);color:var(--ink)}
+.go{background:var(--btn);color:var(--btn-ink);border:0;border-radius:99px;padding:12px 24px;font-weight:700}.go:disabled{opacity:.55;cursor:wait}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:99px;padding:8px 16px;font-weight:700}.ghost.sm{padding:5px 12px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;margin:14px 0}
+.opts label.chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink);font-size:14px;margin:0}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.chip{background:var(--surface2);border:1px solid var(--rule);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--muted)}.chip b{color:var(--ink);font-size:16px;margin-right:4px}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--surface2)}td{padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;border:1px solid var(--rule);color:var(--muted)}.tag.number{color:var(--ok)}.tag.date{color:var(--accent)}
+.note{color:var(--muted);font-size:13px}.hid{display:none}.err{color:var(--accent);font-weight:700}
+ul.notes{margin:6px 0 12px;padding-left:20px;color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+.lvl{display:inline-block;font-weight:800;border-radius:12px;padding:4px 14px;font-size:20px;border:2px solid var(--rule)}
+.lvl.CRITICAL,.lvl.HIGH{color:var(--accent);border-color:var(--accent)}.lvl.MEDIUM{color:#e3b341;border-color:#e3b341}.lvl.LOW{color:#56b6c2;border-color:#56b6c2}.lvl.NOTHING{color:var(--ok);border-color:var(--ok)}
+.f{border-top:1px solid var(--rule);padding:10px 0}.f:first-child{border-top:0}.f .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}.f .m{font-weight:600}.f code{display:block;background:var(--surface2);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+.sev{font-size:11px;font-weight:800;border-radius:99px;padding:1px 9px;border:1px solid var(--rule);margin-right:6px;text-transform:uppercase}.sev.critical,.sev.high{color:var(--accent)}.sev.medium{color:#e3b341}.sev.low{color:#56b6c2}.sev.info{color:var(--muted)}
+.limits{border-color:var(--accent)}.files{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media (pointer:coarse){header a{display:inline-block;padding:12px 0}button,select,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea{min-height:44px}button{min-width:44px}label.chk,.opts label{min-height:44px;display:flex;align-items:center}input[type=checkbox],input[type=radio]{width:22px;height:22px}}
+
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;border:1px solid var(--rule);color:var(--muted)}
+input[type=text],input[type=number]{width:100%;background:var(--surface2);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px;margin:14px 0}
+.ok{color:var(--ok);font-weight:700}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+td.wrap2{white-space:normal;word-break:break-all;max-width:none}
+.prog{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;background:var(--surface2);display:block}
+@media (pointer:coarse){input[type=text],input[type=number]{min-height:44px}a.dlk{display:inline-block;padding:12px 6px}}
+.wbreak{word-break:break-all;overflow-wrap:anywhere}
+</style></head><body data-t="dark"><div class="wrap">
+<header><a href="https://amiic-ai-preview.pages.dev/">AMIIC AI</a><button class="tog" id="tog" aria-label="Switch light or dark">Light / Dark</button></header>
+<h1>Shrink your images. <em>Keep the quality.</em></h1>
+<p class="lede">Add JPG, PNG or WebP images. Get smaller copies, fitted inside a size you choose and never enlarged. It runs in your browser. Your images are not uploaded.</p>
+<div class="card">
+<div class="drop" id="drop">Drop images here, or <button class="ghost sm" id="pickf">choose images</button> <button class="ghost sm" id="pickd">choose a folder</button>
+<input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="hid"><input type="file" id="dir" webkitdirectory class="hid"></div>
+<div class="files" id="files"></div>
+<div class="row">
+<div><label for="mw">Max width (px)</label><input type="number" id="mw" value="1600" min="1" max="100000" inputmode="numeric"></div>
+<div><label for="mh">Max height (px)</label><input type="number" id="mh" value="1600" min="1" max="100000" inputmode="numeric"></div>
+<div><label for="q">Quality for JPG and WebP (1-100)</label><input type="number" id="q" value="82" min="1" max="100" inputmode="numeric"></div>
+</div>
+<div class="bar"><button class="go" id="run" disabled>Optimize</button><button class="ghost sm" id="sample">Try sample images</button><button class="ghost sm" id="clear">Clear</button><span class="note" id="status" role="status"></span></div>
+<div class="prog hid" id="pg"><i id="pgi"></i></div>
+</div>
+<div id="result" class="hid">
+<div class="card"><h2>Result</h2><div class="chips" id="chips"></div>
+<div class="bar"><button class="go" id="all">Download all (zip)</button><button class="ghost" id="copy">Copy report</button></div></div>
+<div class="card"><h2>Images</h2><div class="tw"><table><thead><tr><th></th><th>File</th><th>Result</th><th>Size</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<div class="card note">Free tool by AMIIC AI. Same size rules as the command-line version (Python and Bash): fit inside the box, never enlarge, keep the original file if it is not resized and the new one is not smaller, skip animated PNG and WebP. Differences in the browser: images are re-encoded by your browser, so metadata is removed and the colour profile (ICC) is dropped, PNG files are not squeezed as hard as the command-line version does, resizing uses the browser's smoother and not Lanczos, and the picture quality can differ a little. Very large images (about 50 megapixels or more, and fewer on some phones) can fail. WebP output needs a browser that can write WebP; if yours cannot, the file is marked FAIL. The browser version has no folder-recursion or overwrite settings, and picked folders are always read including sub-folders. Do not add private pictures you would not want on your screen.</div>
+
+<footer>Free tool by AMIIC AI · open source (MIT)</footer>
+</div>
+<script>const ImgCore = (() => {
+const EXTS = ["jpg", "jpeg", "png", "webp"];
+function fit(w, h, mw, mh) {
+  if (w <= mw && h <= mh) return [w, h];
+  let nw, nh;
+  if (w * mh > h * mw) { nw = mw; nh = Math.floor((h * mw * 2 + w) / (2 * w)); }
+  else { nh = mh; nw = Math.floor((w * mh * 2 + h) / (2 * h)); }
+  return [Math.max(1, nw), Math.max(1, nh)];
+}
+function pct(a, b) {
+  const n = (b - a) * 100; let q = Math.floor(Math.abs(n) / a); if (n < 0) q = -q;
+  return (q >= 0 ? "+" : "") + q + "%";
+}
+function hasSeq(bytes, seq) {
+  outer: for (let i = 0; i + seq.length <= bytes.length; i++) { for (let j = 0; j < seq.length; j++) if (bytes[i + j] !== seq[j]) continue outer; return true; }
+  return false;
+}
+const isApng = (b) => hasSeq(b, [0, 0, 0, 8, 0x61, 0x63, 0x54, 0x4c]);
+function isAnimWebp(b) {
+  // RIFF....WEBP then chunks; ANIM chunk marks an animation
+  if (b.length < 16) return false;
+  let p = 12;
+  while (p + 8 <= b.length) {
+    const t = String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]);
+    const sz = b[p + 4] | (b[p + 5] << 8) | (b[p + 6] << 16) | (b[p + 7] * 16777216);
+    if (t === "ANIM" || t === "ANMF") return true;
+    p += 8 + sz + (sz & 1);
+  }
+  return false;
+}
+const extOf = (n) => (n.indexOf(".") >= 0 ? n.slice(n.lastIndexOf(".") + 1).toLowerCase() : "");
+return { EXTS, fit, pct, isApng, isAnimWebp, extOf };
+})();
+if (typeof module !== "undefined") module.exports = ImgCore;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MAXPIX = 50e6;
+let FILES = []; // {path, file}
+let RES = [];
+let urls = [];
+const fmt = (n) => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB");
+function addFiles(list) {
+  for (const x of list) FILES.push(x);
+  $("files").innerHTML = FILES.length ? '<span class="chip"><b>' + FILES.length + "</b>file" + (FILES.length === 1 ? "" : "s") + " added</span>" : "";
+  $("run").disabled = !FILES.length;
+}
+$("pickf").onclick = () => $("file").click();
+$("pickd").onclick = () => $("dir").click();
+$("file").onchange = (e) => { addFiles(Array.from(e.target.files).map((f) => ({ path: f.name, file: f }))); e.target.value = ""; };
+$("dir").onchange = (e) => { addFiles(Array.from(e.target.files).map((f) => ({ path: f.webkitRelativePath.split("/").slice(1).join("/") || f.name, file: f }))); e.target.value = ""; };
+function readEntry(entry, prefix, out) {
+  return new Promise((resolve) => {
+    if (entry.isFile) entry.file((f) => { out.push({ path: prefix + entry.name, file: f }); resolve(); }, () => resolve());
+    else if (entry.isDirectory) {
+      const rd = entry.createReader(); const all = [];
+      const nx = () => rd.readEntries(async (es) => { if (!es.length) { for (const e of all) await readEntry(e, prefix + entry.name + "/", out); return resolve(); } all.push(...es); nx(); }, () => resolve());
+      nx();
+    } else resolve();
+  });
+}
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", async (e) => {
+  const items = e.dataTransfer.items; const out = [];
+  if (items && items.length && items[0].webkitGetAsEntry) { for (const i of Array.from(items)) { const en = i.webkitGetAsEntry(); if (en) await readEntry(en, "", out); } }
+  else out.push(...Array.from(e.dataTransfer.files).map((f) => ({ path: f.name, file: f })));
+  addFiles(out);
+});
+function num(id, lo, hi) { const v = $(id).value.trim(); if (!/^[0-9]+$/.test(v)) return null; const n = parseInt(v, 10); return n >= lo && n <= hi ? n : null; }
+async function canvasBlob(cv, type, q) {
+  return new Promise((res) => cv.toBlob((b) => res(b), type, q));
+}
+async function one(x, o) {
+  const rel = x.path, f = x.file, ext = ImgCore.extOf(rel);
+  const base = rel.split("/").pop();
+  if (base.startsWith(".") || rel.split("/").some((s) => s.startsWith("."))) return { rel, status: "SKIP", note: "hidden file" };
+  if (!ImgCore.EXTS.includes(ext)) return { rel, status: "SKIP", note: "not a supported image" };
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const sizeIn = bytes.length;
+  if (ext === "png" && ImgCore.isApng(bytes)) return { rel, status: "SKIP", note: "animated" };
+  if (ext === "webp" && ImgCore.isAnimWebp(bytes)) return { rel, status: "SKIP", note: "animated" };
+  try {
+    let bmp;
+    try { bmp = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch (e) { bmp = await createImageBitmap(f); }
+    const w = bmp.width, h = bmp.height;
+    if (w * h > MAXPIX) { bmp.close && bmp.close(); throw new Error("too large"); }
+    const [nw, nh] = ImgCore.fit(w, h, o.mw, o.mh);
+    const resized = nw !== w || nh !== h;
+    const cv = document.createElement("canvas"); cv.width = nw; cv.height = nh;
+    const ctx = cv.getContext("2d"); if (!ctx) throw new Error("no canvas");
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, 0, 0, nw, nh); bmp.close && bmp.close();
+    const type = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+    const blob = await canvasBlob(cv, type, ext === "png" ? undefined : o.q / 100);
+    cv.width = cv.height = 0;
+    if (!blob || blob.type !== type) throw new Error("this browser cannot write " + type);
+    if (!resized && blob.size >= sizeIn) return { rel, status: "SAME", w, h, nw, nh, sizeIn, sizeOut: sizeIn, blob: f, note: "kept original, not smaller" };
+    return { rel, status: "OK", w, h, nw, nh, sizeIn, sizeOut: blob.size, blob };
+  } catch (e) { return { rel, status: "FAIL", note: "cannot read or write this image" + (e && e.message === "too large" ? " (too large)" : ""), sizeIn }; }
+}
+$("run").onclick = async () => {
+  const mw = num("mw", 1, 100000), mh = num("mh", 1, 100000), q = num("q", 1, 100);
+  if (mw === null || mh === null) { $("status").textContent = "Max width and height must be whole numbers from 1 to 100000."; return; }
+  if (q === null) { $("status").textContent = "Quality must be a whole number from 1 to 100."; return; }
+  $("status").textContent = "Working..."; $("run").disabled = true; $("pg").classList.remove("hid"); $("pgi").style.width = "0";
+  const list = FILES.slice().sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  RES = [];
+  for (let i = 0; i < list.length; i++) { RES.push(await one(list[i], { mw, mh, q })); $("pgi").style.width = Math.round(((i + 1) / list.length) * 100) + "%"; }
+  show(); $("status").textContent = "Done."; $("pg").classList.add("hid"); $("run").disabled = false;
+};
+function show() {
+  urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+  const n = (s) => RES.filter((r) => r.status === s).length;
+  let tin = 0, tout = 0; RES.forEach((r) => { if (r.status === "OK" || r.status === "SAME") { tin += r.sizeIn; tout += r.sizeOut; } });
+  $("result").classList.remove("hid");
+  $("chips").innerHTML = ["OK", "SAME", "SKIP", "FAIL"].map((s) => '<span class="chip"><b>' + n(s) + "</b>" + ({ OK: "optimized", SAME: "kept as is", SKIP: "skipped", FAIL: "failed" })[s] + "</span>").join("") + (tin ? '<span class="chip"><b>' + ImgCore.pct(tin, tout) + "</b>" + fmt(tin) + " to " + fmt(tout) + "</span>" : "");
+  $("all").disabled = !RES.some((r) => r.blob);
+  $("rows").innerHTML = RES.map((r, i) => {
+    let img = "", res = "", size = "", dl = "";
+    if (r.blob) { const u = URL.createObjectURL(r.blob); urls.push(u); img = '<img class="thumb" alt="" src="' + u + '">'; dl = '<a class="dlk" data-i="' + i + '" href="' + u + '" download="' + esc(r.rel.split("/").pop()) + '">Download</a>'; }
+    if (r.status === "OK" || r.status === "SAME") { res = "<b>" + r.status + "</b> " + r.w + "x" + r.h + " to " + r.nw + "x" + r.nh + (r.note ? " (" + r.note + ")" : ""); size = fmt(r.sizeIn) + " to " + fmt(r.sizeOut) + (r.status === "OK" ? " (" + ImgCore.pct(r.sizeIn, r.sizeOut) + ")" : ""); }
+    else res = "<b>" + r.status + "</b> (" + esc(r.note) + ")";
+    return "<tr><td>" + img + '</td><td class="wrap2">' + esc(r.rel) + "</td><td>" + res + "</td><td>" + size + "</td><td>" + dl + "</td></tr>";
+  }).join("");
+}
+function reportText() {
+  return RES.map((r) => (r.status === "OK" ? "OK    " + r.rel + "  " + r.w + "x" + r.h + " -> " + r.nw + "x" + r.nh + "  " + r.sizeIn + " -> " + r.sizeOut + " bytes (" + ImgCore.pct(r.sizeIn, r.sizeOut) + ")"
+    : r.status === "SAME" ? "SAME  " + r.rel + "  " + r.w + "x" + r.h + "  " + r.sizeIn + " bytes (kept original, not smaller)" : r.status + "  " + r.rel + "  (" + r.note + ")")).join("\n") + "\n";
+}
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(reportText()); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Copy failed"; } setTimeout(() => ($("copy").textContent = "Copy report"), 1500); };
+// stored zip (images are already compressed)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+async function zipOf(items) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const it of items) {
+    const name = enc.encode(it.name), data = new Uint8Array(await it.blob.arrayBuffer()), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 33, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 33, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), name); off += 30 + name.length + data.length;
+  }
+  const cl = cen.reduce((n, p) => n + p.length, 0); const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, items.length, true); end.setUint16(10, items.length, true); end.setUint32(12, cl, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+$("all").onclick = async () => {
+  const items = RES.filter((r) => r.blob).map((r) => ({ name: r.rel, blob: r.blob }));
+  if (!items.length) return;
+  const z = await zipOf(items); const u = URL.createObjectURL(z); urls.push(u);
+  const a = document.createElement("a"); a.href = u; a.download = "optimized-images.zip"; document.body.appendChild(a); a.click(); a.remove();
+};
+$("sample").onclick = async () => {
+  const mk = async (w, h, type, name, alpha) => {
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d");
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1b2a49"); g.addColorStop(1, "#ff6b57"); if (!alpha) { c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    c.fillStyle = "#fff"; for (let i = 0; i < 60; i++) c.fillRect((i * 97) % w, (i * 53) % h, 6 + (i % 9), 6 + (i % 7));
+    const b = await new Promise((r) => cv.toBlob(r, type, 0.97)); return { path: name, file: new File([b], name, { type }) };
+  };
+  FILES = []; addFiles([await mk(3000, 2000, "image/jpeg", "big-photo.jpg"), await mk(1200, 800, "image/png", "small-graphic.png"), await mk(2400, 2400, "image/png", "icon-alpha.png", true)]);
+};
+$("clear").onclick = () => { FILES = []; RES = []; addFiles([]); $("result").classList.add("hid"); $("status").textContent = ""; };
+$("tog").onclick = () => { document.body.dataset.t = document.body.dataset.t === "dark" ? "light" : "dark"; };
+
+</script></body></html>
